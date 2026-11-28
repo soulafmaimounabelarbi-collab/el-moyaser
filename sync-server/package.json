@@ -1,0 +1,19 @@
+{
+  "name": "elmoyaser-sync-server",
+  "version": "1.0.0",
+  "description": "El Moyaser sync server: one shop's data shared between the desktop and the phones. Self-hosted on a VPS behind Caddy (HTTPS).",
+  "main": "src/server.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.21.2",
+    "zod": "^3.25.76"
+  }
+}

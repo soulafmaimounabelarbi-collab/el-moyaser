@@ -1,0 +1,9 @@
+**/node_modules
+**/.git
+shop-manager
+mobile
+el-moyaser-web
+_backup_*
+tests
+sync-server/data
+sync-server/deploy/backups

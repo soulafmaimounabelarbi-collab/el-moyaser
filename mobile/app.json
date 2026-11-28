@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "El Moyaser",
+    "slug": "el-moyaser",
+    "version": "1.0.4",
+    "scheme": "elmoyaser",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.shopmanager.elmoyaser",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan product barcodes, the pairing QR code and supplier invoices.",
+        "NSPhotoLibraryUsageDescription": "Choose a supplier invoice photo or the shop logo.",
+        "NSBluetoothAlwaysUsageDescription": "Connect to the receipt printer.",
+        "UISupportedExternalAccessoryProtocols": ["jp.star-m.starpro"],
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.shopmanager.elmoyaser",
+      "adaptiveIcon": {
+        "backgroundColor": "#0f172a",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.SEND_SMS"
+      ],
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      ["expo-localization", { "supportsRTL": true }],
+      ["expo-camera", { "cameraPermission": "Scan product barcodes, the pairing QR code and supplier invoices.", "barcodeScannerEnabled": true }],
+      ["expo-image-picker", { "photosPermission": "Choose a supplier invoice photo or the shop logo.", "cameraPermission": "Photograph supplier invoices." }],
+      "expo-sharing"
+    ],
+    "extra": {
+      "router": {}
+    }
+  }
+}

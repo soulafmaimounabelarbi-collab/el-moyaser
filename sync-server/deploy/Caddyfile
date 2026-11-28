@@ -1,0 +1,12 @@
+# HTTPS for the sync server. Caddy gets and renews the certificate automatically.
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	request_body {
+		max_size 16MB
+	}
+	reverse_proxy sync:8080
+}

@@ -1,0 +1,80 @@
+{
+  "name": "el-moyaser",
+  "version": "1.0.4",
+  "description": "نظام إدارة محل الصيانة والبيع بالتجزئة",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "archiver": "^6.0.1",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^9.4.3",
+    "express": "^4.18.2",
+    "html2canvas": "^1.4.1",
+    "i18next": "^23.8.2",
+    "jsbarcode": "^3.11.6",
+    "jspdf": "^2.5.1",
+    "jsqr": "^1.4.0",
+    "moment": "^2.30.1",
+    "node-schedule": "^2.1.1",
+    "qrcode": "^1.5.3",
+    "socket.io": "^4.7.4",
+    "socket.io-client": "^4.7.4",
+    "tesseract.js": "^7.0.0",
+    "twilio": "^5.0.0",
+    "whatsapp-web.js": "^1.34.7",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^29.1.4",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.shopmanager.app",
+    "productName": "el moyaser",
+    "npmRebuild": false,
+    "asar": true,
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "files": [
+      "**/*",
+      "!.wwebjs_auth/**",
+      "!.wwebjs_cache/**",
+      "!test-*.js",
+      "!*-report.json",
+      "!*.db",
+      "!*.db-shm",
+      "!*.db-wal",
+      "!scripts/**"
+    ],
+    "extraResources": [
+      "ara.traineddata",
+      "eng.traineddata",
+      "fra.traineddata"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false,
+      "icon": "src/assets/icons/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "el moyaser",
+      "installerIcon": "src/assets/icons/icon.ico",
+      "uninstallerIcon": "src/assets/icons/icon.ico",
+      "installerHeaderIcon": "src/assets/icons/icon.ico"
+    },
+    "afterPack": "scripts/after-pack.js"
+  }
+}

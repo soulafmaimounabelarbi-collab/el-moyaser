@@ -1,0 +1,38 @@
+# El Moyaser sync server on a VPS: the Node server + Caddy (automatic HTTPS with Let's Encrypt).
+# 1. Point a domain (e.g. sync.myshop.dz) to the VPS IP.
+# 2. cp .env.example .env  and fill DOMAIN, SETUP_KEY (and optionally ANTHROPIC_API_KEY).
+# 3. docker compose up -d --build      (run inside sync-server/deploy)
+services:
+  sync:
+    build:
+      context: ../..
+      dockerfile: sync-server/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      - sync-data:/data
+      - ./backups:/backups
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - sync
+
+volumes:
+  sync-data:
+  caddy-data:
+  caddy-config:

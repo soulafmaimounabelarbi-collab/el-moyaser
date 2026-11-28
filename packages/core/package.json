@@ -1,0 +1,16 @@
+{
+  "name": "@elmoyaser/core",
+  "version": "1.0.0",
+  "description": "El Moyaser shared core: sync engine, table registry, document numbering, amounts in words, permissions. Plain JavaScript, no runtime dependencies, used unchanged by the desktop (Electron) and mobile (React Native) apps.",
+  "main": "src/index.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/",
+    "copy-to-desktop": "node scripts/copy-to-desktop.js",
+    "check-desktop-copy": "node scripts/copy-to-desktop.js --check"
+  },
+  "devDependencies": {
+    "better-sqlite3": "^11.10.0"
+  }
+}

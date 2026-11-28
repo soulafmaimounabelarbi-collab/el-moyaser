@@ -1,0 +1,67 @@
+# ---------- Secrets (never commit) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials*.json
+.claude/settings.local.json
+
+# ---------- Local data / customer data ----------
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+sync-server/data/
+sync-server/deploy/backups/*
+!sync-server/deploy/backups/.gitkeep
+*.bak
+
+# WhatsApp Web session (logs into the WhatsApp account) and its cache
+.wwebjs_auth/
+.wwebjs_cache/
+
+# ---------- Dependencies & build output ----------
+node_modules/
+dist/
+out/
+build/
+web-build/
+.next/
+.expo/
+.kotlin/
+mobile/ios/
+mobile/android/
+*.tsbuildinfo
+next-env.d.ts
+expo-env.d.ts
+coverage/
+playwright-report/
+test-results/
+.metro-health-check*
+el-moyaser-web/supabase/.temp/
+el-moyaser-web/supabase/.branches/
+
+# ---------- Local-only folders ----------
+_backup_*/
+_nested_git_backup/
+.kombai/
+.vscode/
+
+# ---------- Logs & OS junk ----------
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+Thumbs.db
+desktop.ini

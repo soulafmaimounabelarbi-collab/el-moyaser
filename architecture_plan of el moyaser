@@ -1,0 +1,557 @@
+# 🏪 نظام إدارة محل الصيانة والبيع بالتجزئة
+## خطة المشروع - مخطط قاعدة البيانات والبنية التقنية
+
+---
+
+## 🔧 البنية التقنية المختارة (Tech Stack)
+
+| الطبقة | التقنية | السبب |
+|--------|---------|-------|
+| **Framework** | Electron.js v28+ | سهولة التوزيع، دعم Node.js الكامل، واجهات HTML/CSS/JS |
+| **Frontend** | Vanilla HTML/CSS/JS + i18next | أداء عالٍ، دعم RTL كامل، بدون تعقيدات |
+| **قاعدة البيانات** | SQLite (better-sqlite3) | سرعة، محلية، بدون خادم |
+| **شبكة محلية** | Express.js API + Socket.io | مزامنة فورية بين الأجهزة |
+| **الباركود** | JsBarcode + QuaggaJS | توليد وقراءة الباركود |
+| **PDF/طباعة** | jsPDF + html2canvas | تقارير وإيصالات |
+| **Excel** | SheetJS (xlsx) | استيراد/تصدير Excel |
+| **SMS** | Twilio API | إرسال رسائل نصية |
+| **رسوم بيانية** | Chart.js | تقارير مرئية |
+
+---
+
+## 🗂️ هيكل المشروع (Project Structure)
+
+```
+shop-manager/
+├── package.json
+├── main.js                    # Electron main process
+├── preload.js                 # Context bridge
+├── server.js                  # Express API server (للشبكة المحلية)
+├── database/
+│   ├── db.js                  # Database connection & init
+│   ├── migrations/            # SQL migration files
+│   └── schema.sql             # Complete schema
+├── src/
+│   ├── renderer/              # Frontend (HTML/CSS/JS)
+│   │   ├── index.html         # Main window
+│   │   ├── css/
+│   │   │   ├── main.css       # Global styles
+│   │   │   ├── dark.css       # Dark mode
+│   │   │   └── rtl.css        # RTL styles
+│   │   ├── js/
+│   │   │   ├── app.js         # Main app logic
+│   │   │   ├── router.js      # Page routing
+│   │   │   ├── i18n.js        # Translation system
+│   │   │   └── modules/
+│   │   │       ├── auth.js
+│   │   │       ├── dashboard.js
+│   │   │       ├── inventory.js
+│   │   │       ├── pos.js
+│   │   │       ├── repair.js
+│   │   │       ├── reports.js
+│   │   │       ├── zakat.js
+│   │   │       ├── exchange.js
+│   │   │       ├── debts.js
+│   │   │       ├── cashregister.js
+│   │   │       └── settings.js
+│   │   └── pages/             # HTML pages per module
+│   ├── locales/               # Translation files
+│   │   ├── ar.json
+│   │   ├── fr.json
+│   │   └── en.json
+│   └── assets/
+│       ├── icons/
+│       └── fonts/
+├── backend/
+│   ├── controllers/           # Business logic
+│   │   ├── authController.js
+│   │   ├── inventoryController.js
+│   │   ├── posController.js
+│   │   ├── repairController.js
+│   │   ├── reportsController.js
+│   │   └── ...
+│   ├── models/                # DB access layer
+│   └── services/
+│       ├── smsService.js
+│       ├── barcodeService.js
+│       ├── pdfService.js
+│       ├── backupService.js
+│       └── syncService.js
+└── build/                     # Electron-builder output
+```
+
+---
+
+## 🗃️ مخطط قاعدة البيانات (ERD)
+
+### جدول 1: المستخدمون (users)
+```sql
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    role TEXT NOT NULL CHECK(role IN ('admin','cashier','technician')),
+    language TEXT DEFAULT 'ar' CHECK(language IN ('ar','fr','en')),
+    theme TEXT DEFAULT 'light' CHECK(theme IN ('light','dark')),
+    is_active INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    last_login DATETIME
+);
+```
+
+### جدول 2: الفئات الرئيسية (categories)
+```sql
+CREATE TABLE categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name_ar TEXT NOT NULL,
+    name_fr TEXT,
+    name_en TEXT,
+    parent_id INTEGER REFERENCES categories(id),
+    icon TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 3: المنتجات (products)
+```sql
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    barcode TEXT UNIQUE,
+    name_ar TEXT NOT NULL,
+    name_fr TEXT,
+    name_en TEXT,
+    category_id INTEGER REFERENCES categories(id),
+    purchase_price REAL NOT NULL DEFAULT 0,
+    selling_price REAL NOT NULL DEFAULT 0,
+    quantity INTEGER DEFAULT 0,
+    min_quantity INTEGER DEFAULT 5,
+    unit TEXT DEFAULT 'قطعة',
+    expiry_date DATE,
+    is_spare_part INTEGER DEFAULT 0,
+    is_used INTEGER DEFAULT 0,
+    status TEXT DEFAULT 'active',
+    description TEXT,
+    image_path TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 4: معايير المنتجات المخصصة (product_attributes)
+```sql
+CREATE TABLE product_attributes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    attribute_name TEXT NOT NULL,   -- e.g. 'اللون', 'الحجم', 'الموديل'
+    attribute_value TEXT NOT NULL,  -- e.g. 'أسود', 'XL', 'iPhone 15'
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 5: العملاء (customers)
+```sql
+CREATE TABLE customers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name TEXT NOT NULL,
+    phone TEXT,
+    email TEXT,
+    address TEXT,
+    debt_limit REAL DEFAULT 0,
+    total_debt REAL DEFAULT 0,
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 6: الموردون (suppliers)
+```sql
+CREATE TABLE suppliers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_name TEXT NOT NULL,
+    contact_name TEXT,
+    phone TEXT,
+    email TEXT,
+    address TEXT,
+    total_debt REAL DEFAULT 0,
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 7: حركة المخزون (inventory_movements)
+```sql
+CREATE TABLE inventory_movements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    movement_type TEXT NOT NULL CHECK(movement_type IN ('in','out','adjustment')),
+    quantity INTEGER NOT NULL,
+    reason TEXT,           -- sale / repair / purchase / adjustment / exchange
+    reference_id INTEGER,  -- sale_id / repair_id / purchase_id
+    reference_type TEXT,
+    unit_price REAL,
+    user_id INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 8: المشتريات (purchases)
+```sql
+CREATE TABLE purchases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    supplier_id INTEGER REFERENCES suppliers(id),
+    invoice_number TEXT,
+    total_amount REAL NOT NULL,
+    paid_amount REAL DEFAULT 0,
+    payment_status TEXT DEFAULT 'pending' CHECK(payment_status IN ('paid','partial','pending')),
+    notes TEXT,
+    user_id INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE purchase_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    purchase_id INTEGER NOT NULL REFERENCES purchases(id) ON DELETE CASCADE,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    quantity INTEGER NOT NULL,
+    unit_price REAL NOT NULL,
+    subtotal REAL NOT NULL
+);
+```
+
+### جدول 9: المبيعات (sales)
+```sql
+CREATE TABLE sales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_number TEXT NOT NULL UNIQUE,
+    customer_id INTEGER REFERENCES customers(id),
+    total_amount REAL NOT NULL,
+    discount_amount REAL DEFAULT 0,
+    tax_amount REAL DEFAULT 0,
+    final_amount REAL NOT NULL,
+    paid_amount REAL DEFAULT 0,
+    payment_method TEXT DEFAULT 'cash' CHECK(payment_method IN ('cash','card','credit')),
+    payment_status TEXT DEFAULT 'paid' CHECK(payment_status IN ('paid','partial','pending')),
+    notes TEXT,
+    user_id INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE sale_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sale_id INTEGER NOT NULL REFERENCES sales(id) ON DELETE CASCADE,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    quantity INTEGER NOT NULL,
+    unit_price REAL NOT NULL,
+    discount_percent REAL DEFAULT 0,
+    subtotal REAL NOT NULL
+);
+```
+
+### جدول 10: طلبات الصيانة (repairs)
+```sql
+CREATE TABLE repairs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_number TEXT NOT NULL UNIQUE,
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
+    device_type TEXT NOT NULL,
+    device_brand TEXT,
+    device_model TEXT,
+    device_serial TEXT,
+    problem_description TEXT NOT NULL,
+    technician_notes TEXT,
+    status TEXT DEFAULT 'received' CHECK(status IN (
+        'received','checking','repairing','ready','delivered','cancelled'
+    )),
+    priority TEXT DEFAULT 'normal' CHECK(priority IN ('low','normal','high','urgent')),
+    estimated_cost REAL,
+    labor_cost REAL DEFAULT 0,
+    parts_cost REAL DEFAULT 0,
+    total_cost REAL DEFAULT 0,
+    advance_paid REAL DEFAULT 0,
+    sms_sent INTEGER DEFAULT 0,
+    technician_id INTEGER REFERENCES users(id),
+    user_id INTEGER REFERENCES users(id),
+    received_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expected_delivery DATE,
+    delivered_at DATETIME,
+    image_paths TEXT,   -- JSON array of image paths
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 11: قطع غيار الصيانة (repair_parts)
+```sql
+CREATE TABLE repair_parts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    repair_id INTEGER NOT NULL REFERENCES repairs(id) ON DELETE CASCADE,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    quantity INTEGER NOT NULL,
+    unit_price REAL NOT NULL,
+    subtotal REAL NOT NULL
+);
+```
+
+### جدول 12: سجل حالات الصيانة (repair_status_log)
+```sql
+CREATE TABLE repair_status_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    repair_id INTEGER NOT NULL REFERENCES repairs(id),
+    old_status TEXT,
+    new_status TEXT NOT NULL,
+    notes TEXT,
+    user_id INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 13: عمليات الاستبدال (exchanges)
+```sql
+CREATE TABLE exchanges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER REFERENCES customers(id),
+    exchange_number TEXT NOT NULL UNIQUE,
+    old_product_description TEXT NOT NULL,
+    old_product_condition TEXT,
+    old_product_estimated_value REAL NOT NULL,
+    new_product_id INTEGER REFERENCES products(id),
+    new_product_price REAL NOT NULL,
+    price_difference REAL NOT NULL,   -- (موجب = يدفع الزبون، سالب = يستلم الزبون)
+    profit_loss REAL,
+    notes TEXT,
+    user_id INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 14: سجل الصندوق (cash_register)
+```sql
+CREATE TABLE cash_register (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    transaction_type TEXT NOT NULL CHECK(transaction_type IN (
+        'open_shift','close_shift','sale','refund','deposit','withdrawal','adjustment'
+    )),
+    amount REAL NOT NULL,
+    balance_after REAL NOT NULL,
+    reason TEXT,
+    reference_id INTEGER,
+    reference_type TEXT,
+    user_id INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 15: الورديات (shifts)
+```sql
+CREATE TABLE shifts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    opening_balance REAL NOT NULL,
+    closing_balance REAL,
+    total_sales REAL DEFAULT 0,
+    total_refunds REAL DEFAULT 0,
+    status TEXT DEFAULT 'open' CHECK(status IN ('open','closed')),
+    opened_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    closed_at DATETIME
+);
+```
+
+### جدول 16: ديون الزبائن (customer_debts)
+```sql
+CREATE TABLE customer_debts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
+    sale_id INTEGER REFERENCES sales(id),
+    amount REAL NOT NULL,
+    paid_amount REAL DEFAULT 0,
+    remaining_amount REAL NOT NULL,
+    due_date DATE,
+    status TEXT DEFAULT 'pending' CHECK(status IN ('paid','partial','pending','overdue')),
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE debt_payments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    debt_id INTEGER NOT NULL REFERENCES customer_debts(id),
+    amount REAL NOT NULL,
+    payment_method TEXT DEFAULT 'cash',
+    user_id INTEGER REFERENCES users(id),
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 17: ديون الموردين (supplier_debts)
+```sql
+CREATE TABLE supplier_debts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    supplier_id INTEGER NOT NULL REFERENCES suppliers(id),
+    purchase_id INTEGER REFERENCES purchases(id),
+    amount REAL NOT NULL,
+    paid_amount REAL DEFAULT 0,
+    remaining_amount REAL NOT NULL,
+    due_date DATE,
+    status TEXT DEFAULT 'pending' CHECK(status IN ('paid','partial','pending','overdue')),
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 18: حساب الزكاة (zakat_records)
+```sql
+CREATE TABLE zakat_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    year_label TEXT NOT NULL,           -- e.g. '1446 هـ' or '2025 م'
+    inventory_value REAL NOT NULL,
+    cash_amount REAL NOT NULL,
+    customer_debts_total REAL DEFAULT 0,
+    supplier_debts_total REAL DEFAULT 0,
+    net_zakatable_amount REAL NOT NULL,
+    nisab_value REAL NOT NULL,
+    zakat_rate REAL DEFAULT 0.025,
+    zakat_amount REAL NOT NULL,
+    valuation_method TEXT DEFAULT 'selling' CHECK(valuation_method IN ('cost','selling')),
+    notes TEXT,
+    user_id INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 19: الإعدادات العامة (settings)
+```sql
+CREATE TABLE settings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key TEXT NOT NULL UNIQUE,
+    value TEXT,
+    description TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+-- الإعدادات الافتراضية:
+-- shop_name, shop_address, shop_phone, shop_logo
+-- sms_api_key, sms_sender_id, sms_provider
+-- default_language, default_theme
+-- backup_frequency, backup_path
+-- server_mode (client/server), server_ip, server_port
+-- low_stock_threshold, currency_symbol
+-- zakat_nisab_gold, zakat_nisab_silver
+```
+
+### جدول 20: سجل النسخ الاحتياطية (backup_log)
+```sql
+CREATE TABLE backup_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    backup_type TEXT CHECK(backup_type IN ('auto','manual')),
+    file_path TEXT NOT NULL,
+    file_size INTEGER,
+    status TEXT CHECK(status IN ('success','failed')),
+    error_message TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### جدول 21: سجل التزامن (sync_log) - للشبكة المحلية
+```sql
+CREATE TABLE sync_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    table_name TEXT NOT NULL,
+    record_id INTEGER NOT NULL,
+    action TEXT CHECK(action IN ('insert','update','delete')),
+    data_snapshot TEXT,   -- JSON
+    device_id TEXT,
+    synced INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---
+
+## 🔗 مخطط العلاقات (Relationships Summary)
+
+```
+users ──────────────────────── (يملك صلاحية على كل شيء)
+│
+customers ─────┬──── sales ────── sale_items ──── products
+               │        │
+               │    customer_debts ── debt_payments
+               │
+               └──── repairs ──── repair_parts ──── products
+                         │
+                     repair_status_log
+
+products ──── categories (شجرة فئات)
+         ──── product_attributes
+         ──── inventory_movements ─── (مرتبط بـ sales/repairs/purchases)
+
+suppliers ──── purchases ──── purchase_items ──── products
+          ──── supplier_debts
+
+exchanges ──── customers
+          ──── products (new_product)
+
+cash_register ─── shifts
+```
+
+---
+
+## 🏗️ البنية التقنية - Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    ELECTRON MAIN PROCESS                  │
+│  (Window Management, System Tray, Auto-updater, Backup)  │
+└──────────────────┬──────────────────────────────────────┘
+                   │ IPC Bridge (preload.js)
+┌──────────────────▼──────────────────────────────────────┐
+│              RENDERER PROCESS (HTML/CSS/JS)               │
+│  ┌──────────┐ ┌──────────┐ ┌───────────┐ ┌──────────┐  │
+│  │Dashboard │ │Inventory │ │    POS    │ │ Repairs  │  │
+│  └──────────┘ └──────────┘ └───────────┘ └──────────┘  │
+│  ┌──────────┐ ┌──────────┐ ┌───────────┐ ┌──────────┐  │
+│  │ Reports  │ │  Zakat   │ │ Exchanges │ │  Debts   │  │
+│  └──────────┘ └──────────┘ └───────────┘ └──────────┘  │
+│        i18n (ar/fr/en)   │   Theme (dark/light)         │
+└──────────────────────────┼──────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────┐
+│              BACKEND LAYER (Node.js)                      │
+│  ┌─────────────┐  ┌────────────┐  ┌──────────────────┐  │
+│  │ Controllers │  │  Services  │  │   Express API    │  │
+│  │             │  │ SMS | PDF  │  │  (LAN Server)    │  │
+│  │             │  │ Barcode    │  │  Socket.io       │  │
+│  └──────┬──────┘  └────────────┘  └──────────────────┘  │
+└─────────┼───────────────────────────────────────────────┘
+          │
+┌─────────▼───────────────────────────────────────────────┐
+│              SQLite DATABASE (better-sqlite3)             │
+│                    shop_manager.db                        │
+└─────────────────────────────────────────────────────────┘
+
+── شبكة محلية LAN ──────────────────────────────────────────
+   Server PC                     Client PCs
+   [Express API]  ◄──────────►  [Electron App]
+   [Socket.io]    ◄──────────►  [Connects via IP]
+   [SQLite DB]                   [Local cache + sync]
+```
+
+---
+
+## 📋 أولويات التنفيذ
+
+| المرحلة | الوحدة | الحالة |
+|---------|--------|--------|
+| 1 | قاعدة البيانات والإعداد الأساسي | ✅ مخطط |
+| 2 | نظام المصادقة والصلاحيات | ⏳ قادم |
+| 3 | لوحة التحكم (Dashboard) | ⏳ قادم |
+| 4 | إدارة المخزون والفئات والباركود | ⏳ قادم |
+| 5 | نقطة البيع (POS) | ⏳ قادم |
+| 6 | وحدة الصيانة | ⏳ قادم |
+| 7 | الديون والمستحقات | ⏳ قادم |
+| 8 | التقارير والزكاة | ⏳ قادم |
+| 9 | الاستبدال (Exchange) | ⏳ قادم |
+| 10 | الصندوق والورديات | ⏳ قادم |
+| 11 | الشبكة المحلية (LAN) | ⏳ قادم |
+| 12 | النسخ الاحتياطي | ⏳ قادم |
+| 13 | الإعدادات (اللغة، المظهر، SMS) | ⏳ قادم |

@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens (RGB triplets for Tailwind alpha). Palette follows the desktop app and the brand. */
+:root {
+  --bg: 248 250 252;
+  --surface: 255 255 255;
+  --surface-2: 241 245 249;
+  --border: 226 232 240;
+  --ink: 15 23 42;
+  --muted: 71 85 105;
+  --subtle: 100 116 139;          /* 4.6:1 on white */
+  --primary: 79 70 229;           /* indigo-600, 6.3:1 with white text */
+  --primary-ink: 255 255 255;
+  --navy: 23 35 75;
+  --success: 21 128 61;
+  --warning: 180 83 9;
+  --danger: 185 28 28;
+  --info: 3 105 161;
+  --st-received: 71 85 105;
+  --st-checking: 194 65 12;
+  --st-repairing: 79 70 229;
+  --st-ready: 21 128 61;
+  --st-delivered: 71 85 105;
+  --st-cancelled: 185 28 28;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: 11 17 32;
+  --surface: 22 31 50;
+  --surface-2: 30 42 66;
+  --border: 42 54 80;
+  --ink: 241 245 249;
+  --muted: 203 213 225;
+  --subtle: 148 163 184;
+  --primary: 129 140 248;
+  --primary-ink: 11 17 32;
+  --navy: 191 203 255;
+  --success: 74 222 128;
+  --warning: 251 191 36;
+  --danger: 248 113 113;
+  --info: 56 189 248;
+  --st-received: 148 163 184;
+  --st-checking: 251 146 60;
+  --st-repairing: 129 140 248;
+  --st-ready: 74 222 128;
+  --st-delivered: 148 163 184;
+  --st-cancelled: 248 113 113;
+  color-scheme: dark;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+  font-family: var(--font-latin), system-ui, 'Segoe UI', sans-serif;
+}
+html[lang='ar'] body { font-family: var(--font-ar), Tahoma, sans-serif; }
+
+/* Numbers stay left-to-right inside Arabic text */
+.num { font-variant-numeric: tabular-nums; unicode-bidi: plaintext; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+:focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-border bg-surface shadow-card; }
+  .btn {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-transparent px-4 text-sm font-semibold
+           transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply bg-primary text-primary-ink hover:opacity-90; }
+  .btn-secondary { @apply border-border bg-surface text-ink hover:bg-surface-2; }
+  .btn-danger { @apply bg-danger text-white hover:opacity-90; }
+  .btn-success { @apply bg-success text-white hover:opacity-90; }
+  .btn-ghost { @apply text-muted hover:bg-surface-2 hover:text-ink; }
+  .btn-sm { @apply min-h-[32px] rounded-lg px-3 text-xs; }
+  .btn-icon { @apply inline-grid h-9 w-9 min-h-0 place-items-center rounded-lg border border-border bg-surface-2 p-0 text-muted hover:text-primary; }
+  .input {
+    @apply w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink placeholder:text-subtle
+           focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20;
+  }
+  .label { @apply mb-1 block text-sm font-semibold text-muted; }
+  .hint { @apply mt-1 block text-xs text-subtle; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold; }
+  .table { @apply w-full border-collapse text-sm; }
+  .table th { @apply whitespace-nowrap border-b border-border bg-surface-2 px-3 py-2 text-start text-xs font-bold text-muted; }
+  .table td { @apply border-b border-border px-3 py-2 align-middle; }
+  .seg { @apply inline-flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1; }
+  .seg label { @apply cursor-pointer; }
+  .seg input { @apply sr-only; }
+  .seg span { @apply inline-block rounded-lg px-3 py-1.5 text-sm font-bold text-muted; }
+  .seg input:checked + span { @apply bg-surface text-primary shadow; }
+  .seg input:focus-visible + span { @apply outline outline-2 outline-primary; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Printing happens in a separate document (src/lib/print.ts); hide the app if someone prints the page */
+@media print {
+  .no-print { display: none !important; }
+}

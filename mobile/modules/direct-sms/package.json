@@ -1,0 +1,7 @@
+{
+  "name": "direct-sms",
+  "version": "1.0.0",
+  "description": "Android only: send an SMS through the phone's SIM (SmsManager). Used when the shop enables direct SMS in Settings.",
+  "main": "src/index.js",
+  "private": true
+}

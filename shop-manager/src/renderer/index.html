@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الميسر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="theme-light" data-lang="ar">
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon" style="display:flex;justify-content:center;margin-bottom:14px">
+          <img src="../assets/logo.png" id="loginLogoImg" alt="الميسر" style="width:84px;height:84px;object-fit:contain;border-radius:16px;background:#fff;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,0.12);border:1px solid var(--border)">
+        </div>
+        <h1 class="login-title" id="loginShopTitle">الميسر</h1>
+        <p class="login-subtitle" id="loginShopSub" data-i18n="app_subtitle">نظام إدارة متكامل للمحل والورشة</p>
+      </div>
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label data-i18n="username">اسم المستخدم</label>
+          <div class="input-icon">
+            <span class="icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم" data-i18n-placeholder="username_placeholder" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="password">كلمة المرور</label>
+          <div class="input-icon">
+            <span class="icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" data-i18n-placeholder="password_placeholder" required>
+          </div>
+        </div>
+        <div id="loginError" class="login-error" style="display:none"></div>
+        <button type="submit" class="btn btn-primary btn-full" data-i18n="loginBtn">دخول</button>
+      </form>
+      <div class="login-lang">
+        <button onclick="App.setLang('ar')" class="lang-btn active">العربية</button>
+        <button onclick="App.setLang('fr')" class="lang-btn">Français</button>
+        <button onclick="App.setLang('en')" class="lang-btn">English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="main-app" style="display:none">
+
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <!-- Start: Sidebar Toggle, Shop Branding, and Fast Action Pills -->
+      <div class="titlebar-start">
+        <button class="sidebar-toggle-btn" onclick="App.toggleSidebar()" id="sidebarToggleBtn" data-i18n-title="toggle_sidebar" title="طي / توسيع القائمة الجانبية (Ctrl+B)">
+          <span class="toggle-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+        </button>
+        <div class="app-title-container" style="display:inline-flex;align-items:center;gap:10px">
+          <span class="app-title" id="headerAppTitle"><span id="headerMainTitle">الميسر</span></span>
+          <span class="shop-badge-header" id="headerShopBadge" style="display:none;align-items:center;gap:6px;background:rgba(99,102,241,0.12);color:var(--primary);border:1px solid rgba(99,102,241,0.25);border-radius:16px;padding:2px 10px;font-size:0.82rem;font-weight:700">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span id="headerShopName"></span>
+          </span>
+        </div>
+        <!-- Fast Action Shortcuts -->
+        <div class="titlebar-fast-actions">
+          <button class="fast-action-pill pos" onclick="App.navigate('pos')" data-i18n-title="fast_pos_tip" title="نقطة البيع السريعة (F2)">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span data-i18n="fast_pos">نقطة البيع</span> <kbd>F2</kbd>
+          </button>
+          <button class="fast-action-pill repairs" onclick="App.navigate('repairs')" data-i18n-title="fast_repairs_tip" title="إدارة ورشة الصيانة (F4)">
+            <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span data-i18n="fast_repairs">الصيانة</span> <kbd>F4</kbd>
+          </button>
+          <button class="fast-action-pill shortcut-btn" onclick="App.showShortcutsModal()" data-i18n-title="fast_shortcuts_tip" title="دليل اختصارات لوحة المفاتيح (Ctrl+K)">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
+            <span data-i18n="fast_shortcuts">الاختصارات</span> <kbd>Ctrl+K</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drag Spacer -->
+      <div class="titlebar-spacer"></div>
+
+      <!-- End: Actions & Window Controls -->
+      <div class="titlebar-end">
+        <div class="titlebar-actions">
+          <button class="icon-btn" onclick="App.toggleFullscreen()" id="fullscreenBtn" data-i18n-title="toggle_fullscreen" title="ملء الشاشة (F11)">
+            <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+          <button class="icon-btn" onclick="App.toggleTheme()" id="themeToggleBtn" data-i18n-title="toggle_theme" title="تبديل المظهر (فاتح / داكن)">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <div class="lang-switcher">
+            <button class="lang-mini active" onclick="App.setLang('ar')">ع</button>
+            <button class="lang-mini" onclick="App.setLang('fr')">F</button>
+            <button class="lang-mini" onclick="App.setLang('en')">E</button>
+          </div>
+          <div class="user-badge" id="userBadge" data-i18n-title="user_profile">
+            <span class="user-avatar">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <span id="currentUserName">المستخدم</span>
+            <span id="currentUserRole" class="role-badge"></span>
+          </div>
+          <button class="icon-btn danger" onclick="App.logout()" data-i18n-title="logout" title="تسجيل الخروج">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="window-controls">
+          <button class="titlebar-btn" onclick="window.api.window.minimize()" data-i18n-title="window_minimize" title="تصغير">─</button>
+          <button class="titlebar-btn" onclick="window.api.window.maximize()" data-i18n-title="window_maximize" title="تكبير">□</button>
+          <button class="titlebar-btn close-btn" onclick="window.api.window.close()" data-i18n-title="window_close" title="إغلاق">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout -->
+    <div class="app-layout" id="appLayout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Sidebar Brand Card -->
+        <div class="sidebar-brand-card" id="sidebarBrandCard" style="padding:10px 12px;margin:10px 10px 14px 10px;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,0.05)">
+          <div style="width:36px;height:36px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.1);padding:3px;overflow:hidden;border:1px solid var(--border)">
+            <img id="sidebarLogoImg" src="../assets/logo.png" style="width:100%;height:100%;object-fit:contain" alt="الميسر">
+          </div>
+          <div class="sidebar-brand-text" style="overflow:hidden;line-height:1.25">
+            <div id="sidebarShopName" style="font-weight:800;font-size:0.92rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">الميسر</div>
+            <div id="sidebarShopSub" style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">إدارة المحل والورشة</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a class="nav-item active" data-page="dashboard" data-tooltip="لوحة التحكم (F1)" data-i18n-tooltip="nav_dashboard_tip" onclick="App.navigate('dashboard')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_dashboard">لوحة التحكم</span>
+          </a>
+          <a class="nav-item" data-page="inventory" data-tooltip="إدارة المخزون (F3)" data-i18n-tooltip="nav_inventory_tip" onclick="App.navigate('inventory')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_inventory">المخزون</span>
+            <span class="nav-badge" id="lowStockBadge" style="display:none">!</span>
+          </a>
+          <a class="nav-item" data-page="inventory_movements" data-tooltip="سجل حركة المخزون" data-i18n-tooltip="nav_inventory_movements_tip" onclick="App.navigate('inventory_movements')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_inventory_movements">سجل المخزون</span>
+          </a>
+          <a class="nav-item" data-page="pos" data-tooltip="نقطة البيع (F2)" data-i18n-tooltip="nav_pos_tip" onclick="App.navigate('pos')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_pos">نقطة البيع</span>
+          </a>
+          <a class="nav-item" data-page="repairs" data-tooltip="ورشة الصيانة (F4)" data-i18n-tooltip="nav_repairs_tip" onclick="App.navigate('repairs')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_repairs">الصيانة</span>
+            <span class="nav-badge" id="readyRepairsBadge" style="display:none">0</span>
+          </a>
+          <a class="nav-item" data-page="customers" data-tooltip="سجل الزبائن" data-i18n-tooltip="nav_customers_tip" onclick="App.navigate('customers')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_customers">الزبائن</span>
+          </a>
+          <a class="nav-item" data-page="debts" data-tooltip="سجل الديون (F6)" data-i18n-tooltip="nav_debts_tip" onclick="App.navigate('debts')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_debts">الديون</span>
+          </a>
+          <a class="nav-item" data-page="exchanges" data-tooltip="خدمة الاستبدال" data-i18n-tooltip="nav_exchanges_tip" onclick="App.navigate('exchanges')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_exchanges">الاستبدال</span>
+          </a>
+          <a class="nav-item" data-page="suppliers" data-tooltip="الموردون والمشتريات" data-i18n-tooltip="nav_suppliers_tip" onclick="App.navigate('suppliers')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_suppliers">الموردون</span>
+          </a>
+          <a class="nav-item" data-page="cash" data-tooltip="صندوق النقدية (F7)" data-i18n-tooltip="nav_cash_tip" onclick="App.navigate('cash')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_cash">الصندوق</span>
+          </a>
+          <a class="nav-item" data-page="reports" data-tooltip="التقارير والأرباح (F9)" data-i18n-tooltip="nav_reports_tip" onclick="App.navigate('reports')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_reports">التقارير</span>
+          </a>
+          <a class="nav-item" data-page="zakat" data-tooltip="حساب الزكاة" data-i18n-tooltip="nav_zakat_tip" onclick="App.navigate('zakat')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_zakat">الزكاة</span>
+          </a>
+          <div class="nav-divider"></div>
+          <a class="nav-item admin-only" data-page="users" data-tooltip="المستخدمون والصلاحيات" data-i18n-tooltip="nav_users_tip" onclick="App.navigate('users')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_users">المستخدمون</span>
+          </a>
+          <a class="nav-item admin-only" data-page="devices" data-tooltip="الأجهزة والمزامنة" onclick="App.navigate('devices')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_devices">الأجهزة والمزامنة</span>
+          </a>
+          <a class="nav-item" data-page="settings" data-tooltip="إعدادات النظام" data-i18n-tooltip="nav_settings_tip" onclick="App.navigate('settings')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_settings">الإعدادات</span>
+          </a>
+          <a class="nav-item" data-page="backup" data-tooltip="النسخ الاحتياطي" data-i18n-tooltip="nav_backup_tip" onclick="App.navigate('backup')">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_backup">النسخ الاحتياطي</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Content Area -->
+      <main class="content-area" id="contentArea">
+        <!-- Pages injected here by JS -->
+        <div id="pageContainer"></div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Global Modal -->
+  <div id="globalModal" class="modal-overlay" style="display:none">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" onclick="Modal.close()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" style="display:none">
+    <div class="loading-spinner"></div>
+    <p data-i18n="loading">جاري التحميل...</p>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/lib/JsBarcode.all.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="../../backend/i18n/customerMessages.js"></script>
+  <script src="js/customer-messages.js"></script>
+  <script src="js/excel-import.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/inventory.js"></script>
+  <script src="js/modules/inventory-movements.js"></script>
+  <script src="js/modules/pos.js"></script>
+  <script src="js/modules/repairs.js"></script>
+  <script src="js/modules/customers.js"></script>
+  <script src="js/modules/suppliers.js"></script>
+  <script src="js/modules/debts.js"></script>
+  <script src="js/modules/exchanges.js"></script>
+  <script src="js/modules/cash.js"></script>
+  <script src="js/modules/reports.js"></script>
+  <script src="js/modules/zakat.js"></script>
+  <script src="js/modules/users.js"></script>
+  <script src="js/modules/settings.js"></script>
+  <script src="js/modules/backup.js"></script>
+  <script src="js/lib/moyaser-words.js"></script>
+  <script src="js/modules/devices.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "el-moyaser-workspace",
+  "private": true,
+  "description": "El Moyaser: desktop (shop-manager), mobile (mobile), sync server (sync-server) and shared core (packages/core).",
+  "scripts": {
+    "test": "npm run test:core && npm run test:server && npm run test:e2e && npm run check",
+    "test:core": "npm --prefix packages/core test",
+    "test:server": "npm --prefix sync-server test",
+    "test:e2e": "node tests/run-e2e.js",
+    "check": "node packages/core/scripts/copy-to-desktop.js --check && node mobile/scripts/gen-shared.js --check && node mobile/scripts/check-i18n.js",
+    "sync-core": "node packages/core/scripts/copy-to-desktop.js && node mobile/scripts/gen-shared.js"
+  }
+}

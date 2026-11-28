@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 16.5 234 234" role="img" aria-label="El Moyaser">
+<title>El Moyaser</title>
+    <path d="M201 98 A46 46 0 1 1 156.61 52.03" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="butt"/>
+    <path d="M122.47 130.53 L30 215" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/>
+    <path d="M143 96 L176 63 L208 63" fill="none" stroke="#A78BFA" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="143" cy="96" r="11" fill="#A78BFA"/>
+    <circle cx="208" cy="63" r="11" fill="#A78BFA"/>
+</svg>

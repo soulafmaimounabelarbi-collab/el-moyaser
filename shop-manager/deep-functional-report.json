@@ -1,0 +1,160 @@
+{
+  "results": [
+    {
+      "name": "Auth: Login Admin",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Dashboard: Load Data",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Inventory: Get Categories",
+      "success": true,
+      "details": "Count: 8"
+    },
+    {
+      "name": "Inventory: Add Product",
+      "success": true,
+      "details": "ID: 5"
+    },
+    {
+      "name": "Inventory: Search By Barcode",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Inventory: Add Stock",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Customers: Add Customer",
+      "success": true,
+      "details": "ID: 7"
+    },
+    {
+      "name": "Customers: List Customers",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Suppliers: Add Supplier",
+      "success": true,
+      "details": "ID: 7"
+    },
+    {
+      "name": "Suppliers: List Suppliers",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "POS: Complete Cash Sale",
+      "success": true,
+      "details": "Sale ID: 6"
+    },
+    {
+      "name": "POS: Get Sales History",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Repairs: Create Repair Ticket",
+      "success": true,
+      "details": "Ticket ID: 5"
+    },
+    {
+      "name": "Repairs: Update Status to Checking",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Repairs: Update Status to Ready",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Debts: Add Manual Debt",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Debts: List Customer Debts",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Debts: List Supplier Debts",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Exchanges: Create Exchange",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Cash: Deposit",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Cash: Withdraw",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Cash: Check Balance",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Reports: Sales Report",
+      "success": true,
+      "details": "Total Sales: 6"
+    },
+    {
+      "name": "Reports: Profit Report",
+      "success": true,
+      "details": "Revenue: 1800"
+    },
+    {
+      "name": "Reports: Repair Report",
+      "success": true,
+      "details": "Total: 3"
+    },
+    {
+      "name": "Zakat: Calculation",
+      "success": true,
+      "details": "Zakat: 0"
+    },
+    {
+      "name": "Settings: Get All",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Settings: Set Setting",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Backup: Get Logs",
+      "success": true,
+      "details": ""
+    },
+    {
+      "name": "Backup: Create Manual Backup",
+      "success": true,
+      "details": "el_moyaser_backup_2026-10-27_00-51-29.db"
+    },
+    {
+      "name": "Cleanup: Deleted test product & repair",
+      "success": true,
+      "details": ""
+    }
+  ],
+  "consoleErrors": []
+}
