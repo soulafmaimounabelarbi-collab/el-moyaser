@@ -30,7 +30,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "electron": "^29.1.4",
+    "electron": "^42.11.16",
     "electron-builder": "^24.13.3"
   },
   "build": {
